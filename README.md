@@ -594,6 +594,17 @@ default, so set `"oauth": false` when the server uses a static token:
 
 See [OpenCode MCP docs](https://opencode.ai/docs/mcp-servers/) for more info.
 
+### vmanomaly UI Copilot
+
+The Copilot built into the [vmanomaly UI](https://docs.victoriametrics.com/anomaly-detection/ui/#mcp-tools-server) connects to this server in `http` mode. Set `VMANOMALY_MCP_SERVER_URL` on the vmanomaly process to the server's `/mcp` endpoint. If the server requires a token (`MCP_AUTH_TOKEN` or `MCP_AUTH_TOKEN_FILE`), vmanomaly v1.33.2 or later sends the same token from `VMANOMALY_MCP_AUTH_TOKEN` or `VMANOMALY_MCP_AUTH_TOKEN_FILE`:
+
+```bash
+export VMANOMALY_MCP_SERVER_URL=http://mcp-vmanomaly:8080/mcp
+export VMANOMALY_MCP_AUTH_TOKEN_FILE=/run/secrets/mcp-token
+```
+
+Earlier vmanomaly versions cannot send a token. See [MCP authentication](https://docs.victoriametrics.com/anomaly-detection/ui/#mcp-authentication) for the settings and for options with older versions.
+
 ### Using Docker instead of binary
 
 You can run vmanomaly MCP server using Docker instead of local binary.

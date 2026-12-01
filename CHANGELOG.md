@@ -5,6 +5,10 @@ published as the corresponding GitHub release notes.
 
 ## [Unreleased]
 
+### Improvements
+
+- Documented connecting the vmanomaly UI Copilot to a token-protected server: vmanomaly v1.33.2 or later sends `MCP_AUTH_TOKEN` from `VMANOMALY_MCP_AUTH_TOKEN` or `VMANOMALY_MCP_AUTH_TOKEN_FILE`.
+
 ## [v0.7.0] - 2026-11-26
 
 ### Features
