@@ -5,8 +5,11 @@ published as the corresponding GitHub release notes.
 
 ## [Unreleased]
 
+## [v0.7.1] - 2026-12-02
+
 ### Improvements
 
+- Refresh embedded documentation for vmanomaly v1.33.2 from merged vmdocs, including Copilot authentication to token-protected MCP servers, current LLM model examples and v1.33.2 compatibility guidance.
 - Documented connecting the vmanomaly UI Copilot to a token-protected server: vmanomaly v1.33.2 or later sends `MCP_AUTH_TOKEN` from `VMANOMALY_MCP_AUTH_TOKEN` or `VMANOMALY_MCP_AUTH_TOKEN_FILE`.
 
 ## [v0.7.0] - 2026-11-26
@@ -241,7 +244,8 @@ published as the corresponding GitHub release notes.
 - Time-series characteristics and shared autotune require `vmanomaly` v1.30.0 or newer.
 - This release contains no breaking MCP tool changes.
 
-[Unreleased]: https://github.com/VictoriaMetrics/mcp-vmanomaly/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/VictoriaMetrics/mcp-vmanomaly/compare/v0.7.1...HEAD
+[v0.7.1]: https://github.com/VictoriaMetrics/mcp-vmanomaly/compare/v0.7.0...v0.7.1
 [v0.7.0]: https://github.com/VictoriaMetrics/mcp-vmanomaly/compare/v0.6.1...v0.7.0
 [v0.6.1]: https://github.com/VictoriaMetrics/mcp-vmanomaly/compare/v0.6.0...v0.6.1
 [v0.6.0]: https://github.com/VictoriaMetrics/mcp-vmanomaly/compare/v0.5.1...v0.6.0
