@@ -761,7 +761,9 @@ With vmanomaly 1.31.0+, shared tuning accepts `peer_outlier`. Keep entity labels
 
 On servers exposing the corresponding model schema, service configurations can request `is_holiday` for Prophet and Temporal Envelope v1/v2. Existing configuration maps preserve `holidays` and `provide_series`; check the connected schema before adding them. Deployment-sizing options also pass through unchanged: accepted `options.reader.fit_response_format` values are defined by the connected backend's sizing schema. This is an estimation assumption, not a runtime reader setting.
 
-For new configurations, prefer online models. vmanomaly 1.33 deprecates Holt-Winters and Isolation Forest, with removal scheduled for 1.34. Prophet remains supported for existing deployments. For Holt-Winters and Isolation Forest, use Temporal Envelope as the corresponding univariate or multivariate migration target.
+For new configurations, prefer online models. vmanomaly v1.34.0 removed Holt-Winters and Isolation Forest, deprecated in v1.33.0, and rejects configs that still use them. Migrate `holtwinters` to `temporal_envelope` with seasonalities matching the data, `isolation_forest_univariate` to `mad_online` (or a seasonal model for seasonal data) and `isolation_forest_multivariate` to `temporal_envelope_multivariate`, and run the new image with `--dryRun` against the config before upgrading. Prophet remains supported for existing deployments.
+
+Since v1.34.0, `std` is an online OnlineSTL model: `period` takes samples per cycle as an int or a list, for example `[288, 2016]` for daily and weekly cycles at a 5m step, and `seasonal_smoothing` sets how fast seasonal profiles adapt. STD state saved by older versions needs a fresh fit.
 
 ### Dialog example
 

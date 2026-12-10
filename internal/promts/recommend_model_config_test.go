@@ -52,11 +52,43 @@ func TestRecommendationPromptUsesProfileComplexityDefaults(t *testing.T) {
 		"Prefer zscore_online/zscore only when the sample is stable/light-tailed",
 		"Do not recommend Holt-Winters or Isolation Forest for new configurations",
 		"Only when maintaining an existing Prophet configuration at the user's request",
-		"offer Temporal Envelope as the univariate or multivariate migration target",
+		"were removed in vmanomaly v1.34.0",
+		"holtwinters to temporal_envelope with seasonalities matching the data",
+		"isolation_forest_univariate to mad_online (or a seasonal model for seasonal data)",
+		"isolation_forest_multivariate to temporal_envelope_multivariate",
+		"including as an AutoTuned tuned_class_name",
+		"--dryRun",
 	} {
 		if !strings.Contains(contextMessage, expected) {
 			t.Errorf("context prompt does not contain %q", expected)
 		}
+	}
+}
+
+func TestRecommendationPromptDoesNotScheduleRemovedModels(t *testing.T) {
+	for _, stale := range []string{"scheduled for removal", "removal planned", "holt_winters"} {
+		if strings.Contains(contextMessage+toolGuidanceMessage, stale) {
+			t.Errorf("recommendation guidance still contains %q", stale)
+		}
+	}
+}
+
+func TestRecommendationPromptDescribesOnlineSTD(t *testing.T) {
+	for _, expected := range []string{
+		"std (Seasonal-Trend Decomposition) is an online, causal OnlineSTL model",
+		"accepts an int or a list such as [288, 2016]",
+		"A lone weekly period produces false positives",
+		"The smallest period needs two full cycles",
+		"seasonal_smoothing (default 0.05, range (0, 1])",
+		"z_threshold (default 2.5)",
+		"those args are ignored",
+	} {
+		if !strings.Contains(contextMessage, expected) {
+			t.Errorf("context prompt does not contain %q", expected)
+		}
+	}
+	if !strings.Contains(contextMessage, "quantile_online, std on v1.34.0+") {
+		t.Error("exploratory long-fit_every rule does not include online std")
 	}
 }
 
@@ -66,7 +98,8 @@ func TestRecommendationToolGuidanceDoesNotRecommendOfflineModelsForNewConfigs(t 
 	}
 	for _, expected := range []string{
 		"Do not recommend Prophet, Holt-Winters, or Isolation Forest for new configurations",
-		"offer Temporal Envelope as the univariate or multivariate migration target",
+		"were removed in vmanomaly v1.34.0",
+		"isolation_forest_multivariate to temporal_envelope_multivariate",
 	} {
 		if !strings.Contains(toolGuidanceMessage, expected) {
 			t.Errorf("tool guidance does not contain %q", expected)

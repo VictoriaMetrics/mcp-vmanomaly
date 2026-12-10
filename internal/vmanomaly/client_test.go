@@ -283,7 +283,7 @@ func TestClient_GetModelSchema(t *testing.T) {
 		},
 		{
 			name:       "special characters in model class",
-			modelClass: "isolation_forest_univariate",
+			modelClass: "temporal_envelope_multivariate",
 			statusCode: 200,
 			response:   `{"type":"object"}`,
 			wantErr:    false,
