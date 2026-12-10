@@ -5,6 +5,8 @@ published as the corresponding GitHub release notes.
 
 ## [Unreleased]
 
+## [v0.7.2] - 2026-12-10
+
 ### Improvements
 
 - Update `mark3labs/mcp-go` to v1.7.0. In stateless mode (`MCP_STATELESS=true`), `GET /mcp` opens a standalone notification stream again instead of answering `405`: Anonymous streams use independent keys, and stateless GETs ignore incoming session IDs so a shared gateway ID cannot cause one disconnect to stop another client's notifications. See [#49](https://github.com/VictoriaMetrics/mcp-vmanomaly/issues/49).
@@ -250,7 +252,8 @@ published as the corresponding GitHub release notes.
 - Time-series characteristics and shared autotune require `vmanomaly` v1.30.0 or newer.
 - This release contains no breaking MCP tool changes.
 
-[Unreleased]: https://github.com/VictoriaMetrics/mcp-vmanomaly/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/VictoriaMetrics/mcp-vmanomaly/compare/v0.7.2...HEAD
+[v0.7.2]: https://github.com/VictoriaMetrics/mcp-vmanomaly/compare/v0.7.1...v0.7.2
 [v0.7.1]: https://github.com/VictoriaMetrics/mcp-vmanomaly/compare/v0.7.0...v0.7.1
 [v0.7.0]: https://github.com/VictoriaMetrics/mcp-vmanomaly/compare/v0.6.1...v0.7.0
 [v0.6.1]: https://github.com/VictoriaMetrics/mcp-vmanomaly/compare/v0.6.0...v0.6.1
