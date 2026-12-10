@@ -5,6 +5,10 @@ published as the corresponding GitHub release notes.
 
 ## [Unreleased]
 
+### Improvements
+
+- Update `mark3labs/mcp-go` to v1.7.0. In stateless mode (`MCP_STATELESS=true`), `GET /mcp` opens a standalone notification stream again instead of answering `405`: mcp-go now keeps each client's stream separate, so one client disconnecting no longer closes the streams of others. See [#49](https://github.com/VictoriaMetrics/mcp-vmanomaly/issues/49).
+
 ## [v0.7.1] - 2026-12-02
 
 ### Improvements

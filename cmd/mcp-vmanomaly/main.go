@@ -255,11 +255,7 @@ func streamableHTTPOptions(c *config.Config) []server.StreamableHTTPOption {
 		server.WithStreamableHTTPLogger(slog.Default()),
 	}
 	if c.Stateless() {
-		// Without session IDs every standalone GET stream shares one empty session
-		// key, so one client disconnecting would unregister another client's stream
-		// (mark3labs/mcp-go#1327). mcp-go then answers GET with 405, after its own
-		// Host, CORS and protocol-version checks.
-		opts = append(opts, server.WithStateLess(true), server.WithDisableStreaming(true))
+		opts = append(opts, server.WithStateLess(true))
 	}
 	if c.DisableLocalhostProtection() {
 		opts = append(opts, server.WithDisableLocalhostProtection(true))
