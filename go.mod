@@ -6,7 +6,7 @@ require (
 	github.com/VictoriaMetrics/metrics v1.40.2
 	github.com/blevesearch/bleve/v2 v2.5.5
 	github.com/invopop/jsonschema v0.13.0
-	github.com/mark3labs/mcp-go v1.6.0
+	github.com/mark3labs/mcp-go v1.7.0
 	github.com/tmc/langchaingo v0.1.14
 )
 

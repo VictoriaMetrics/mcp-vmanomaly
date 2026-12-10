@@ -227,7 +227,17 @@ func newHTTPHandler(c *config.Config, mcpServer *server.MCPServer, ms *metrics.S
 		slog.Info("Starting server in HTTP mode", "addr", c.ListenAddr(),
 			"stateless", c.Stateless(), "localhost_protection", !c.DisableLocalhostProtection())
 		srv := server.NewStreamableHTTPServer(mcpServer, streamableHTTPOptions(c)...)
-		mux.Handle("/mcp", srv)
+		stateless := c.Stateless()
+		mux.HandleFunc("/mcp", func(w http.ResponseWriter, r *http.Request) {
+			if stateless && r.Method == http.MethodGet && r.Header.Get(server.HeaderKeySessionID) != "" {
+				// mcp-go v1.7.0 isolates anonymous GET streams, but still groups
+				// streams by a supplied ID. Ignore gateway IDs in stateless mode.
+				// Clone so outer middleware can still log the original header.
+				r = r.Clone(r.Context())
+				r.Header.Del(server.HeaderKeySessionID)
+			}
+			srv.ServeHTTP(w, r)
+		})
 	default:
 		return nil, fmt.Errorf("unknown server mode %q", c.ServerMode())
 	}
@@ -255,11 +265,7 @@ func streamableHTTPOptions(c *config.Config) []server.StreamableHTTPOption {
 		server.WithStreamableHTTPLogger(slog.Default()),
 	}
 	if c.Stateless() {
-		// Without session IDs every standalone GET stream shares one empty session
-		// key, so one client disconnecting would unregister another client's stream
-		// (mark3labs/mcp-go#1327). mcp-go then answers GET with 405, after its own
-		// Host, CORS and protocol-version checks.
-		opts = append(opts, server.WithStateLess(true), server.WithDisableStreaming(true))
+		opts = append(opts, server.WithStateLess(true))
 	}
 	if c.DisableLocalhostProtection() {
 		opts = append(opts, server.WithDisableLocalhostProtection(true))
