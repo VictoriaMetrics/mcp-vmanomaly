@@ -763,7 +763,7 @@ On servers exposing the corresponding model schema, service configurations can r
 
 For new configurations, prefer online models. vmanomaly v1.34.0 removed Holt-Winters and Isolation Forest, deprecated in v1.33.0, and rejects configs that still use them. Migrate `holtwinters` to `temporal_envelope` with seasonalities matching the data, `isolation_forest_univariate` to `mad_online` (or a seasonal model for seasonal data) and `isolation_forest_multivariate` to `temporal_envelope_multivariate`, and run the new image with `--dryRun` against the config before upgrading. Prophet remains supported for existing deployments.
 
-Since v1.34.0, `std` is an online OnlineSTL model: `period` takes samples per cycle as an int or a list, for example `[288, 2016]` for daily and weekly cycles at a 5m step, and `seasonal_smoothing` sets how fast seasonal profiles adapt. STD state saved by older versions needs a fresh fit.
+Since v1.34.0, `std` is an online OnlineSTL model: `period` takes samples per cycle as an int or a list, for example `[288, 2016]` for daily and weekly cycles at a 5m step, and `seasonal_smoothing` sets how fast seasonal profiles adapt. Minimum readiness uses two cycles of the shortest period; for recommendations, use at least two cycles of the longest period (14 days for that example), with more history for stable seasonal estimates. STD state saved by older versions needs a fresh fit.
 
 ### Dialog example
 
