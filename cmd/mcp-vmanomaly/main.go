@@ -227,7 +227,17 @@ func newHTTPHandler(c *config.Config, mcpServer *server.MCPServer, ms *metrics.S
 		slog.Info("Starting server in HTTP mode", "addr", c.ListenAddr(),
 			"stateless", c.Stateless(), "localhost_protection", !c.DisableLocalhostProtection())
 		srv := server.NewStreamableHTTPServer(mcpServer, streamableHTTPOptions(c)...)
-		mux.Handle("/mcp", srv)
+		stateless := c.Stateless()
+		mux.HandleFunc("/mcp", func(w http.ResponseWriter, r *http.Request) {
+			if stateless && r.Method == http.MethodGet && r.Header.Get(server.HeaderKeySessionID) != "" {
+				// mcp-go v1.7.0 isolates anonymous GET streams, but still groups
+				// streams by a supplied ID. Ignore gateway IDs in stateless mode.
+				// Clone so outer middleware can still log the original header.
+				r = r.Clone(r.Context())
+				r.Header.Del(server.HeaderKeySessionID)
+			}
+			srv.ServeHTTP(w, r)
+		})
 	default:
 		return nil, fmt.Errorf("unknown server mode %q", c.ServerMode())
 	}

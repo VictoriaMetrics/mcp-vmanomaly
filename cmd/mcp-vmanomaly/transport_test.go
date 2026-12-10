@@ -30,6 +30,7 @@ func loopbackRequest(method, target, body, host string) *http.Request {
 
 func newStreamableHTTPHandler(t *testing.T, stateless, disableLocalhostProtection string) http.Handler {
 	t.Helper()
+	t.Setenv("MCP_SERVER_MODE", "http")
 	t.Setenv("MCP_STATELESS", stateless)
 	t.Setenv("MCP_DISABLE_LOCALHOST_PROTECTION", disableLocalhostProtection)
 	cfg := testConfig(t, "vmanomaly_search_docs", "", true)
@@ -37,7 +38,11 @@ func newStreamableHTTPHandler(t *testing.T, stateless, disableLocalhostProtectio
 	if err != nil {
 		t.Fatalf("newMCPServer failed: %v", err)
 	}
-	return server.NewStreamableHTTPServer(mcpServer, streamableHTTPOptions(cfg)...)
+	handler, err := newHTTPHandler(cfg, mcpServer, metrics.NewSet(), &atomic.Bool{})
+	if err != nil {
+		t.Fatalf("newHTTPHandler failed: %v", err)
+	}
+	return handler
 }
 
 func TestStreamableHTTPLocalhostProtection(t *testing.T) {
@@ -119,6 +124,17 @@ func TestSSELocalhostProtection(t *testing.T) {
 }
 
 func TestStreamableHTTPStatelessIsolatesGETStreams(t *testing.T) {
+	t.Run("anonymous", func(t *testing.T) {
+		testStatelessGETStreams(t, "")
+	})
+	t.Run("shared_gateway_session", func(t *testing.T) {
+		testStatelessGETStreams(t, "gateway-session-1")
+	})
+}
+
+func testStatelessGETStreams(t *testing.T, sessionID string) {
+	t.Helper()
+	t.Setenv("MCP_SERVER_MODE", "http")
 	t.Setenv("MCP_STATELESS", "true")
 	t.Setenv("MCP_DISABLE_LOCALHOST_PROTECTION", "")
 	cfg := testConfig(t, "vmanomaly_search_docs", "", true)
@@ -126,7 +142,10 @@ func TestStreamableHTTPStatelessIsolatesGETStreams(t *testing.T) {
 	if err != nil {
 		t.Fatalf("newMCPServer failed: %v", err)
 	}
-	streamable := server.NewStreamableHTTPServer(mcpServer, streamableHTTPOptions(cfg)...)
+	streamable, err := newHTTPHandler(cfg, mcpServer, metrics.NewSet(), &atomic.Bool{})
+	if err != nil {
+		t.Fatalf("newHTTPHandler failed: %v", err)
+	}
 	var openGETs atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
@@ -134,6 +153,9 @@ func TestStreamableHTTPStatelessIsolatesGETStreams(t *testing.T) {
 			defer openGETs.Add(-1)
 		}
 		streamable.ServeHTTP(w, r)
+		if got := r.Header.Get("Mcp-Session-Id"); got != sessionID {
+			t.Errorf("incoming session header changed from %q to %q", sessionID, got)
+		}
 	}))
 	defer srv.Close()
 
@@ -144,6 +166,9 @@ func TestStreamableHTTPStatelessIsolatesGETStreams(t *testing.T) {
 			t.Fatalf("new GET request: %v", err)
 		}
 		req.Header.Set("Accept", "text/event-stream")
+		if sessionID != "" {
+			req.Header.Set("Mcp-Session-Id", sessionID)
+		}
 		resp, err := srv.Client().Do(req)
 		if err != nil {
 			t.Fatalf("GET /mcp: %v", err)
@@ -161,7 +186,7 @@ func TestStreamableHTTPStatelessIsolatesGETStreams(t *testing.T) {
 	second := openStream(ctx)
 	defer second.Body.Close()
 
-	// Both anonymous streams hold their own session; closing one must not end the other.
+	// Each stateless stream must have its own lifetime, even with a shared gateway header.
 	closeFirst()
 	first.Body.Close()
 	// Wait until the first stream's handler, including its session cleanup, has returned.
