@@ -8,7 +8,7 @@ published as the corresponding GitHub release notes.
 ### Improvements
 
 - Update `mark3labs/mcp-go` to v1.7.0. In stateless mode (`MCP_STATELESS=true`), `GET /mcp` opens a standalone notification stream again instead of answering `405`: Anonymous streams use independent keys, and stateless GETs ignore incoming session IDs so a shared gateway ID cannot cause one disconnect to stop another client's notifications. See [#49](https://github.com/VictoriaMetrics/mcp-vmanomaly/issues/49).
-- Prepare model guidance for vmanomaly v1.34.0: Holt-Winters and Isolation Forest are removed, with their replacements and a `--dryRun` check before upgrading, and STD guidance covers the new online OnlineSTL model (`period` lists, `seasonal_smoothing`).
+- Refresh embedded documentation and model guidance for vmanomaly v1.34.0: Holt-Winters and Isolation Forest are removed, with their replacements and a `--dryRun` check before upgrading, and STD guidance covers the new online OnlineSTL model (`period` lists, `seasonal_smoothing`).
 - Run the integration environment on vmanomaly v1.34.0 DHI.
 
 ## [v0.7.1] - 2026-12-02

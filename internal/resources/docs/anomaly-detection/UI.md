@@ -438,12 +438,12 @@ docker run -it --rm \
   --name vmanomaly-instance \
   --network vmanomaly-network \
   -e VMANOMALY_COPILOT_ENABLED=true \
-  -e OPENAI_API_KEY="$OPENAI_API_KEY" \
+  -e OPENAI_API_KEY \
   -e VMANOMALY_COPILOT_MODEL=openai-responses:gpt-6.1-terra \
   -e VMANOMALY_MCP_SERVER_URL=http://mcp-vmanomaly:8081/mcp \
   -p 8080:8080 \
   -p 8490:8490 \
-  victoriametrics/vmanomaly:v1.33.2 \
+  victoriametrics/vmanomaly:v1.34.0 \
   vmanomaly_config.yaml -eula
 ```
 
@@ -478,10 +478,11 @@ If Copilot cannot use the MCP server:
 
 {{% collapse name="Docker example with a token" %}}
 
-The Docker setup above, with a token:
+The Docker setup above, with a token. The variables are passed by name (`-e NAME` without a value), so Docker reads them from the environment and the token does not appear in the command line:
 
 ```bash
-export MCP_TOKEN="$(cat /path/to/mcp-token)"
+export MCP_AUTH_TOKEN="$(cat /path/to/mcp-token)"
+export VMANOMALY_MCP_AUTH_TOKEN="$MCP_AUTH_TOKEN"
 
 docker run -d --rm \
   --name mcp-vmanomaly \
@@ -489,22 +490,24 @@ docker run -d --rm \
   -e VMANOMALY_ENDPOINT=http://vmanomaly-instance:8490 \
   -e MCP_SERVER_MODE=http \
   -e MCP_LISTEN_ADDR=:8081 \
-  -e MCP_AUTH_TOKEN="$MCP_TOKEN" \
+  -e MCP_AUTH_TOKEN \
   ghcr.io/victoriametrics/mcp-vmanomaly
 
 docker run -it --rm \
   --name vmanomaly-instance \
   --network vmanomaly-network \
   -e VMANOMALY_COPILOT_ENABLED=true \
-  -e OPENAI_API_KEY="$OPENAI_API_KEY" \
+  -e OPENAI_API_KEY \
   -e VMANOMALY_COPILOT_MODEL=openai-responses:gpt-6.1-terra \
   -e VMANOMALY_MCP_SERVER_URL=http://mcp-vmanomaly:8081/mcp \
-  -e VMANOMALY_MCP_AUTH_TOKEN="$MCP_TOKEN" \
+  -e VMANOMALY_MCP_AUTH_TOKEN \
   -p 8080:8080 \
   -p 8490:8490 \
-  victoriametrics/vmanomaly:v1.33.2 \
+  victoriametrics/vmanomaly:v1.34.0 \
   vmanomaly_config.yaml -eula
 ```
+
+Container environment variables remain visible to anyone who can run `docker inspect`. To avoid that, mount the token as a file and set `VMANOMALY_MCP_AUTH_TOKEN_FILE` (and `MCP_AUTH_TOKEN_FILE` for the MCP server) instead.
 
 {{% /collapse %}}
 
@@ -930,6 +933,14 @@ In multivariate results, **Channels outside expected range** helps diagnose indi
 <div class="collapse-group mb-3">
 
 {{% collapse name="Release history" %}}
+
+### v1.12.2
+Released: 2026-12-10
+
+Recommended vmanomaly version: [v1.34.0](https://docs.victoriametrics.com/anomaly-detection/changelog/#v1340)
+
+- IMPROVEMENT: Remove [Holt-Winters and Isolation Forest](https://docs.victoriametrics.com/anomaly-detection/components/models/#removed-models) from model options, following their removal in vmanomaly v1.34.0. Multivariate Temporal Envelope replaces Isolation Forest in the multivariate model group. Shared links and [`ui_default_state`](https://docs.victoriametrics.com/anomaly-detection/components/server/#parameters) URLs that select a removed model still open, but detection stays unavailable until you choose another model.
+- IMPROVEMENT: When a finished task's result has expired to free server memory (see [`server.max_task_results_bytes`](https://docs.victoriametrics.com/anomaly-detection/components/server/#parameters)), show the server's reason and ask to rerun the task, instead of leaving streamed partial results looking complete.
 
 ### v1.12.1
 Released: 2026-11-26
