@@ -16,7 +16,7 @@ services:
       - vmanomaly-test
 
   vmanomaly:
-    image: victoriametrics/vmanomaly:v1.33.2-dhi
+    image: victoriametrics/vmanomaly:v1.34.0-dhi
     ports:
       - "8490:8490"
     command: ["-eula", "/etc/vmanomaly/config.yml"]
