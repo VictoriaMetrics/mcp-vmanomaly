@@ -765,7 +765,7 @@ For new configurations, prefer online models. vmanomaly v1.34.0 removed Holt-Win
 
 Since v1.34.0, `std` is an online OnlineSTL model: `period` takes samples per cycle as an int or a list, for example `[288, 2016]` for daily and weekly cycles at a 5m step, and `seasonal_smoothing` sets how fast seasonal profiles adapt. Minimum readiness uses two cycles of the shortest period; for recommendations, use at least two cycles of the longest period (14 days for that example), with more history for stable seasonal estimates. STD state saved by older versions needs a fresh fit.
 
-A multivariate model learns calendar patterns on one clock: give all of its queries the same `tz`, or set only the reader-level `tz`. With mixed values, vmanomaly v1.34.1+ logs a warning and the model learns in UTC.
+A multivariate model learns calendar patterns on one clock: give all of its queries the same `tz`, or set only the reader-level `tz`. With mixed values, vmanomaly v1.34.1+ logs a warning and the model learns in UTC. For one series that mixes regions, split it by region, or use the dominant region's timezone.
 
 `vmanomaly_generate_alert_rule` accepts `min_consecutive_points` to fire only on streaks of anomalous points. On vmanomaly v1.34.1+ the generated rule fires once a streak reaches that length; regenerate rules produced by older servers.
 

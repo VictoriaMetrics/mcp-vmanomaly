@@ -18,7 +18,7 @@ type GenerateAlertRuleArgs struct {
 	GroupName            string  `json:"group_name,omitempty" jsonschema:"description=VMAlert rule group name (default: 'VMAnomalyAlerts')"`
 	RuleDescription      string  `json:"rule_description,omitempty" jsonschema:"description=Custom alert description/summary"`
 	InferEvery           string  `json:"infer_every,omitempty" jsonschema:"description=Inference cadence (defaults to step value)"`
-	MinConsecutivePoints int     `json:"min_consecutive_points,omitempty" jsonschema:"minimum=1,description=Fire only after this many consecutive anomalous points (default: 1 = a single point)"`
+	MinConsecutivePoints *int    `json:"min_consecutive_points,omitempty" jsonschema:"minimum=1,description=Fire only after this many consecutive anomalous points (default: 1 = a single point)"`
 }
 
 func RegisterAlertTools(s *server.MCPServer, client *vmanomaly.Client) {
@@ -53,8 +53,13 @@ func handleGenerateAlertRule(client *vmanomaly.Client) func(ctx context.Context,
 		if args.InferEvery != "" {
 			alertReq.InferEvery = &args.InferEvery
 		}
-		if args.MinConsecutivePoints > 1 {
-			alertReq.MinConsecutivePoints = &args.MinConsecutivePoints
+		if args.MinConsecutivePoints != nil {
+			if *args.MinConsecutivePoints < 1 {
+				return mcp.NewToolResultError("min_consecutive_points must be at least 1."), nil
+			}
+			if *args.MinConsecutivePoints > 1 {
+				alertReq.MinConsecutivePoints = args.MinConsecutivePoints
+			}
 		}
 
 		yamlConfig, err := client.GenerateAlertRule(ctx, alertReq)
