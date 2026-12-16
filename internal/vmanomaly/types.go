@@ -258,6 +258,8 @@ type AlertRuleRequest struct {
 	GroupName        *string  `json:"group_name,omitempty"`        // VMAlert group name (default: "VMAnomalyAlerts")
 	RuleDescription  *string  `json:"rule_description,omitempty"`  // Custom description
 	InferEvery       *string  `json:"infer_every,omitempty"`       // Inference cadence
+	// MinConsecutivePoints fires only on streaks of at least this many anomalous points (> 1 enables streaks).
+	MinConsecutivePoints *int `json:"min_consecutive_points,omitempty"`
 }
 
 // ============================================================================

@@ -416,6 +416,42 @@ func TestClient_ValidateModel(t *testing.T) {
 	}
 }
 
+func TestClient_GenerateAlertRuleStreakParams(t *testing.T) {
+	one, three := 1, 3
+	tests := []struct {
+		name       string
+		minPoints  *int
+		wantEnable string
+		wantPoints string
+	}{
+		{name: "streaks omitted", minPoints: nil},
+		{name: "single point keeps the server default", minPoints: &one},
+		{name: "streak of three points", minPoints: &three, wantEnable: "true", wantPoints: "3"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			client, server := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+				assertEqual(t, r.URL.Path, "/api/vmanomaly/example-alert-rule.yaml")
+				assertEqual(t, r.URL.Query().Get("step"), "10m")
+				assertEqual(t, r.URL.Query().Get("consecutive_enabled"), tt.wantEnable)
+				assertEqual(t, r.URL.Query().Get("min_consecutive_points"), tt.wantPoints)
+				_, _ = w.Write([]byte("groups: []\n"))
+			})
+			defer server.Close()
+
+			_, err := client.GenerateAlertRule(context.Background(), &AlertRuleRequest{
+				Step:                 "10m",
+				Query:                "anomaly_score",
+				MinConsecutivePoints: tt.minPoints,
+			})
+			if err != nil {
+				t.Fatalf("GenerateAlertRule() error = %v", err)
+			}
+		})
+	}
+}
+
 func TestClient_GenerateConfig(t *testing.T) {
 	tenantID := "tenant-1"
 	inferEvery := "30s"

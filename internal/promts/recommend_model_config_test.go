@@ -94,6 +94,19 @@ func TestRecommendationPromptDescribesOnlineSTD(t *testing.T) {
 	}
 }
 
+func TestRecommendationPromptKeepsOneClockPerMultivariateModel(t *testing.T) {
+	for _, expected := range []string{
+		"Use the timezone of the clock that drives the pattern for tz",
+		"give all of its queries the same tz (or set only the reader-level tz)",
+		"v1.34.1+ servers log a warning and the model learns calendar patterns in UTC",
+		"otherwise use the dominant region's timezone",
+	} {
+		if !strings.Contains(contextMessage, expected) {
+			t.Errorf("context prompt does not contain %q", expected)
+		}
+	}
+}
+
 func TestRecommendationToolGuidanceDoesNotRecommendOfflineModelsForNewConfigs(t *testing.T) {
 	if strings.Contains(toolGuidanceMessage, "planned for future deprecation") {
 		t.Fatal("tool guidance still implies Prophet deprecation")

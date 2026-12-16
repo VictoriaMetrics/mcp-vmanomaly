@@ -567,6 +567,9 @@ func (c *Client) GenerateAlertRule(ctx context.Context, req *AlertRuleRequest) (
 	if req.InferEvery != nil {
 		path += fmt.Sprintf("&infer_every=%s", url.QueryEscape(*req.InferEvery))
 	}
+	if req.MinConsecutivePoints != nil && *req.MinConsecutivePoints > 1 {
+		path += fmt.Sprintf("&consecutive_enabled=true&min_consecutive_points=%d", *req.MinConsecutivePoints)
+	}
 
 	respBody, err := c.doRequest(ctx, http.MethodGet, path, nil)
 	if err != nil {
