@@ -16,7 +16,7 @@ published as the corresponding GitHub release notes.
 - `vmanomaly_generate_alert_rule` accepts `min_consecutive_points` to fire only on streaks of anomalous points. On vmanomaly v1.34.1+ the generated rule fires once a streak reaches that length; regenerate rules produced by older servers.
 - Recommendation guidance keeps one timezone per multivariate model: vmanomaly v1.34.1+ warns when a multivariate model's queries use different `tz` values and learns their calendar patterns in UTC. For one series that mixes regions, split it by region or use the dominant region's timezone.
 - Refresh embedded documentation for vmanomaly v1.34.1 from merged vmdocs: example vmalert rule timing, timezone guidance for mixed regions and multivariate models, UI v1.12.3 notes and v1.34.1 compatibility rows.
-- Sync the embedded preset guide from [VictoriaMetrics/skills](https://github.com/VictoriaMetrics/skills): it states the ESA acceptance checks for vmanomaly v1.33.0+ itself (explicit user choice, verified image and chart/Operator support, no license Secret), and asks before replacing an ESA choice that cannot be verified.
+- Sync the embedded preset guide from [VictoriaMetrics/skills](https://github.com/VictoriaMetrics/skills): it states the ESA acceptance checks for vmanomaly v1.33.0+ itself (explicit user choice, verified image and chart/Operator support, `-eula` for Compose, `extraArgs.eula` for Helm, `spec.license.acceptEULA` for VM Operator v0.76.0+, no license Secret), and asks before replacing an ESA choice that cannot be verified.
 - Run the integration environment on vmanomaly v1.34.1 DHI.
 
 ## [v0.7.2] - 2026-12-10
