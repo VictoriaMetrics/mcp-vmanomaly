@@ -3,6 +3,6 @@
   "source_status": "merged",
   "source_repository": "https://github.com/VictoriaMetrics/skills",
   "source_path": "plugins/vmanomaly/skills/vmanomaly-preset/references/copilot-preset-guide-v1.md",
-  "source_revision": "1022de12c3dedc44c05d11c79e4bee58aac033f2",
-  "sha256": "709b32f0d42772e51ecb893aaabbcf23a72842f7a26ce0210e00029ff96a0684"
+  "source_revision": "bbd9d0a3e858eaf015bae500359efd75ab23222d",
+  "sha256": "ce1e1e856df4914982112e22d63d40933e2c77591c74d04517b8c48c2e1fbfae"
 }
