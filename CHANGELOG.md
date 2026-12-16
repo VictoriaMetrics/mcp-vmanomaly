@@ -5,6 +5,16 @@ published as the corresponding GitHub release notes.
 
 ## [Unreleased]
 
+### Security
+
+- Build with Go 1.27.5 to address [GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052), [GO-2026-7051](https://pkg.go.dev/vuln/GO-2026-7051) and [GO-2026-7049](https://pkg.go.dev/vuln/GO-2026-7049) in the HTTP standard library and [GO-2026-7038](https://pkg.go.dev/vuln/GO-2026-7038) in `encoding/json`.
+
+### Improvements
+
+- `vmanomaly_generate_alert_rule` accepts `min_consecutive_points` to fire only on streaks of anomalous points. On vmanomaly v1.34.1+ the generated rule fires once a streak reaches that length; regenerate rules produced by older servers.
+- Recommendation guidance keeps one timezone per multivariate model: vmanomaly v1.34.1+ warns when a multivariate model's queries use different `tz` values and learns their calendar patterns in UTC. For one series that mixes regions, split it by region or use the dominant region's timezone.
+- Run the integration environment on vmanomaly v1.34.1 DHI.
+
 ## [v0.7.2] - 2026-12-10
 
 ### Improvements

@@ -32,7 +32,7 @@ The MCP server contains embedded up-to-date `vmanomaly` documentation and is abl
   - version [1.30.5](https://docs.victoriametrics.com/anomaly-detection/changelog/#v1305)+ for named-query shared autotune and query-policy suggestions in VMUI
   - version [1.31.0](https://docs.victoriametrics.com/anomaly-detection/changelog/#v1310)+ for schedule replay in shared autotune, experimental peer-group tuning and deployment sizing
   - version [1.32.0](https://docs.victoriametrics.com/anomaly-detection/changelog/#v1320)+ for metric discovery and dynamic preset artifacts, including Compose, Helm and VM Operator deployment files
-- Go 1.27.4 or higher (if building from source)
+- Go 1.27.5 or higher (if building from source)
 
 ## Installation
 
@@ -764,6 +764,10 @@ On servers exposing the corresponding model schema, service configurations can r
 For new configurations, prefer online models. vmanomaly v1.34.0 removed Holt-Winters and Isolation Forest, deprecated in v1.33.0, and rejects configs that still use them. Migrate `holtwinters` to `temporal_envelope` with seasonalities matching the data, `isolation_forest_univariate` to `mad_online` (or a seasonal model for seasonal data) and `isolation_forest_multivariate` to `temporal_envelope_multivariate`, and run the new image with `--dryRun` against the config before upgrading. Prophet remains supported for existing deployments.
 
 Since v1.34.0, `std` is an online OnlineSTL model: `period` takes samples per cycle as an int or a list, for example `[288, 2016]` for daily and weekly cycles at a 5m step, and `seasonal_smoothing` sets how fast seasonal profiles adapt. Minimum readiness uses two cycles of the shortest period; for recommendations, use at least two cycles of the longest period (14 days for that example), with more history for stable seasonal estimates. STD state saved by older versions needs a fresh fit.
+
+A multivariate model learns calendar patterns on one clock: give all of its queries the same `tz`, or set only the reader-level `tz`. With mixed values, vmanomaly v1.34.1+ logs a warning and the model learns in UTC.
+
+`vmanomaly_generate_alert_rule` accepts `min_consecutive_points` to fire only on streaks of anomalous points. On vmanomaly v1.34.1+ the generated rule fires once a streak reaches that length; regenerate rules produced by older servers.
 
 ### Dialog example
 
