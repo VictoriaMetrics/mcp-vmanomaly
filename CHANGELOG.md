@@ -5,6 +5,10 @@ published as the corresponding GitHub release notes.
 
 ## [Unreleased]
 
+### Improvements
+
+- Embed deployment manuals in documentation search: the `victoria-metrics-anomaly` and `victoria-metrics-anomaly-mcp` Helm chart pages and changelogs, and the VM Operator `VMAnomaly`, `VMAnomalyConfig` and license/ESA pages. Copilot can now answer chart version, values and ESA acceptance questions from the docs.
+
 ## [v0.7.3] - 2026-12-16
 
 ### Security

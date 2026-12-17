@@ -4,6 +4,7 @@ import (
 	"context"
 	"io/fs"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 
@@ -218,4 +219,30 @@ func TestGetDocFileContent(t *testing.T) {
 			t.Error("Expected error for nonexistent file, got nil")
 		}
 	})
+}
+
+// TestDeploymentDocsAreSearchable checks that the Helm chart and Operator manuals
+// copied by scripts/update_docs.py are embedded and reachable through search.
+func TestDeploymentDocsAreSearchable(t *testing.T) {
+	f := func(query, wantPrefix string) {
+		t.Helper()
+		results, err := SearchDocResources(query, 10)
+		if err != nil {
+			t.Fatalf("search %q: %v", query, err)
+		}
+		for _, result := range results {
+			if strings.HasPrefix(result.URI, docsURIPrefix+wantPrefix) {
+				return
+			}
+		}
+		uris := make([]string, 0, len(results))
+		for _, result := range results {
+			uris = append(uris, result.URI)
+		}
+		t.Fatalf("search %q: no result under %q in %v", query, wantPrefix, uris)
+	}
+
+	f("acceptEULA VMAnomaly license", "docs/operator/")
+	f("victoria-metrics-anomaly chart values persistentVolume", "docs/helm/victoria-metrics-anomaly/")
+	f("victoria-metrics-anomaly-mcp chart", "docs/helm/victoria-metrics-anomaly-mcp/")
 }
