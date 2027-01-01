@@ -64,6 +64,35 @@ jobs:
           bash ./scripts/extract-release-notes.sh "${{ github.ref_name }}" > /tmp/release-notes.md
           test -s /tmp/release-notes.md
 
+      - name: Install verified MCP Publisher
+        env:
+          # Update the version and both archive hashes from the same registry release.
+          PUBLISHER_VERSION: v1.8.69
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$RUNNER_ARCH" in
+            X64)
+              arch=amd64
+              sha256=f750aaa8036cc1073286149f22e1d45a11bbc06b6854b64486d812d24e4217be
+              ;;
+            ARM64)
+              arch=arm64
+              sha256=bbd9a2e2b1b66ce3295faf9e957e6fe004649a56068417133cb30ae7dda108d6
+              ;;
+            *)
+              echo "::error::Unsupported MCP Publisher architecture: $RUNNER_ARCH"
+              exit 1
+              ;;
+          esac
+          cd "$RUNNER_TEMP"
+          archive="mcp-publisher_linux_${arch}.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 --proto '=https' \
+            --output "$archive" \
+            "https://github.com/modelcontextprotocol/registry/releases/download/$PUBLISHER_VERSION/$archive"
+          printf '%s  %s\n' "$sha256" "$archive" | sha256sum --check --strict
+          tar -xzf "$archive" mcp-publisher
+
       - name: Set up QEMU
         uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130  # v3.7.0
 
@@ -121,12 +150,8 @@ jobs:
           echo "Final server.json contents:"
           cat server.json
 
-      - name: Install MCP Publisher
-        run: |
-          curl -L "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/').tar.gz" | tar xz mcp-publisher
-
       - name: Login to MCP Registry
-        run: ./mcp-publisher login github-oidc
+        run: '"$RUNNER_TEMP/mcp-publisher" login github-oidc'
 
       - name: Publish to MCP Registry
-        run: ./mcp-publisher publish
+        run: '"$RUNNER_TEMP/mcp-publisher" publish'
