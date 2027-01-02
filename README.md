@@ -20,7 +20,7 @@ This MCP server enables AI assistants like Claude to interact with `vmanomaly` f
 - **Alert Rule Generation**: Generate [`vmalert`](https://docs.victoriametrics.com/victoriametrics/vmalert/) [alerting rules](https://docs.victoriametrics.com/victoriametrics/vmalert/#alerting-rules) based on [anomaly score metrics](https://docs.victoriametrics.com/anomaly-detection/faq/#what-is-anomaly-score) to simplify alerting setup
 - **Documentation Search**: Full-text search across embedded `vmanomaly` documentation with fuzzy matching
 
-The MCP server contains embedded up-to-date `vmanomaly` documentation and is able to search it without online access.
+The MCP server contains embedded up-to-date `vmanomaly` documentation and is able to search it without online access. It also embeds the deployment manuals for the `victoria-metrics-anomaly` and `victoria-metrics-anomaly-mcp` Helm charts (values and changelogs) and the VM Operator `VMAnomaly`, `VMAnomalyConfig` and license/ESA pages.
 
 > The quality of the MCP Server and its responses depends very much on the capabilities of your client and the quality of the model you are using.
 
@@ -885,7 +885,7 @@ The [model-selection guide](https://docs.victoriametrics.com/anomaly-detection/g
 
 ### Refreshing embedded resources
 
-Run `make update-docs` for selected manuals, or `bash scripts/update-docs.sh --revision <tag>` for a source release tag. The resolved source commit is recorded in `internal/resources/docs/snapshot.json`. Refresh the preset guide separately with `python3 scripts/sync-preset-guide.py /path/to/skills`; its committed source revision and content hash are recorded alongside it. The model-selection page remains link-only during refreshes.
+Run `make update-docs` for selected manuals, or `bash scripts/update-docs.sh --revision <tag>` for a source release tag. The resolved source commit is recorded in `internal/resources/docs/snapshot.json`. Refresh the preset guide separately with `python3 scripts/sync-preset-guide.py /path/to/skills`; its committed source revision and content hash are recorded alongside it. The model-selection page remains link-only during refreshes. The Helm chart and Operator pages are listed in `DEPLOYMENT_DOCS` in `scripts/update_docs.py`; the full Operator API reference and changelog are not embedded.
 
 Both refreshes stage complete snapshots in repository-local `tmp/resource-sync`, serialize writers with a nonblocking lock, and restore the previous snapshot if publication fails. Run them before builds: directory replacement has a short absence window, and this is not a crash-atomic transaction. A failed rollback preserves the previous snapshot under that scratch directory for recovery. These maintainer scripts require Python 3.10+ on Linux/macOS; their offline regression tests run with `python3 -m unittest discover -s scripts/tests -v`.
 

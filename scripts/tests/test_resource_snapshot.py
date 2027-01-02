@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import resource_snapshot
-from update_docs import copy_docs
+from update_docs import DEPLOYMENT_DOCS, DEPLOYMENT_TITLES, copy_docs
 
 
 class SnapshotTests(unittest.TestCase):
@@ -84,14 +84,37 @@ class SnapshotTests(unittest.TestCase):
 
     def test_selected_docs_exclude_external_model_guide(self):
         source = self.root / "source"
-        for relative in ["anomaly-detection/README.md", "anomaly-detection/guides/model-selection/README.md",
-                         "victoriametrics/MetricsQL.md", "victorialogs/logsql.md", "victorialogs/logsql-examples.md"]:
-            target = source / "content" / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text("manual")
+        self.write_sources(source)
         self.publish(lambda staged: copy_docs(source, staged))
         self.assertTrue((self.destination / "metricsql.md").exists())
         self.assertFalse((self.destination / "anomaly-detection/guides/model-selection").exists())
+
+    def test_deployment_docs_are_copied_with_readme_names(self):
+        source = self.root / "source"
+        self.write_sources(source)
+        self.publish(lambda staged: copy_docs(source, staged))
+        for name, relative in DEPLOYMENT_DOCS.items():
+            text = (self.destination / name).read_text()
+            self.assertTrue(text.endswith(relative))
+            self.assertEqual(text.startswith(f"---\ntitle: {DEPLOYMENT_TITLES.get(name)}\n"), name in DEPLOYMENT_TITLES)
+        self.assertFalse(list(self.destination.rglob("_index.md")))
+
+    def test_missing_deployment_manual_does_not_replace_snapshot(self):
+        source = self.root / "source"
+        self.write_sources(source)
+        (source / "content/operator/resources/vmanomaly.md").unlink()
+        with self.assertRaisesRegex(FileNotFoundError, "operator/resources/vmanomaly.md"):
+            self.publish(lambda staged: copy_docs(source, staged))
+        self.assertTrue((self.destination / "old.md").exists())
+
+    @staticmethod
+    def write_sources(source):
+        manuals = ["anomaly-detection/README.md", "anomaly-detection/guides/model-selection/README.md",
+                   "victoriametrics/MetricsQL.md", "victorialogs/logsql.md", "victorialogs/logsql-examples.md"]
+        for relative in manuals + list(DEPLOYMENT_DOCS.values()):
+            target = source / "content" / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(relative if relative in DEPLOYMENT_DOCS.values() else "manual")
 
 
 if __name__ == "__main__":

@@ -32,7 +32,7 @@ type SearchDocsArgs struct {
 func RegisterDocsTool(s *server.MCPServer) {
 	searchDocsTool := mcp.NewTool(
 		"vmanomaly_search_docs",
-		mcp.WithDescription("Search vmanomaly documentation using full-text search with fuzzy matching. Returns ranked excerpts with source URIs and character offsets. Use vmanomaly_read_doc_section for additional text; excerpts are not complete documentation. Use this when you need information about model parameters, configuration syntax, troubleshooting, or feature explanations."),
+		mcp.WithDescription("Search vmanomaly documentation using full-text search with fuzzy matching. Returns ranked excerpts with source URIs and character offsets. Use vmanomaly_read_doc_section for additional text; excerpts are not complete documentation. Use this when you need information about model parameters, configuration syntax, deployment with the vmanomaly or MCP Helm charts or the VM Operator (chart versions and values, VMAnomaly resources, license or ESA acceptance), troubleshooting, or feature explanations."),
 		readOnlyAnnotation("Search vmanomaly Docs", false),
 		inputSchema[SearchDocsArgs](),
 	)
